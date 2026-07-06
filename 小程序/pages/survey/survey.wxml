@@ -1,0 +1,385 @@
+<view class="container survey-page">
+  <view class="progress-bar">
+    <view class="progress-fill" style="width: {{progress}}%"></view>
+  </view>
+  <view class="step-header">
+    <view class="step-badge">第 {{currentStep + 1}} / {{totalSteps}} 步</view>
+    <view class="section-title">{{stepInfo.title}}</view>
+    <view class="section-desc">{{stepInfo.desc}}</view>
+  </view>
+
+  <!-- Step 0: 基础档案 -->
+  <view class="step-content" wx:if="{{currentStep === 0}}">
+    <view class="form-group">
+      <view class="form-label">你的年龄</view>
+      <slider min="18" max="50" value="{{form.age}}" show-value bindchange="onAgeChange" activeColor="#1a56db"/>
+    </view>
+    <view class="form-group">
+      <view class="form-label">最高学历</view>
+      <view class="option-grid">
+        <view wx:for="{{educationOptions}}" wx:key="value"
+          class="option-item {{form.education === item.value ? 'active' : ''}}"
+          hover-class="option-item-hover" data-field="education" data-value="{{item.value}}" bindtap="selectOption"
+        >{{item.label}}</view>
+      </view>
+    </view>
+    <view class="form-group" wx:if="{{form.education === 'college' || form.education === 'bachelor' || form.education === 'master' || form.education === 'phd'}}">
+      <view class="form-label">{{majorCatalogLabel}} <text class="form-hint">{{majorCatalogCount}}+ 专业</text></view>
+      <view class="uni-search-wrap">
+        <input class="uni-search" placeholder="{{form.education === 'college' ? '搜索专科专业，如数控、护理、会计' : '搜索专业，如计算机、法学、临床医学'}}" value="{{majorSearch}}" bindinput="onMajorSearch"/>
+      </view>
+      <view class="form-sublabel">{{majorCategorySublabel}}</view>
+      <scroll-view scroll-x class="province-scroll">
+        <view class="province-list">
+          <view wx:for="{{majorCategoryOptions}}" wx:key="value"
+            class="province-chip {{majorCategoryFilter === item.value ? 'active' : ''}}"
+            data-value="{{item.value}}" bindtap="selectMajorCategory"
+          >{{item.label}}</view>
+        </view>
+      </scroll-view>
+      <view class="uni-selected major-selected" wx:if="{{selectedMajor}}">
+        <view class="uni-selected-header">
+          <view>
+            <view class="uni-selected-name">{{selectedMajor.label}}</view>
+            <view class="uni-selected-meta">{{selectedMajor.categoryLabel}}</view>
+          </view>
+          <text class="uni-change" bindtap="clearMajor">更换</text>
+        </view>
+      </view>
+      <scroll-view scroll-y class="uni-list major-list" wx:if="{{!selectedMajor}}">
+        <view wx:for="{{majorList}}" wx:key="value"
+          class="uni-item major-item" data-value="{{item.value}}" bindtap="selectMajor"
+        >
+          <view class="uni-item-name">{{item.label}}</view>
+          <view class="uni-item-meta"><text class="uni-type">{{item.categoryLabel}}</text></view>
+        </view>
+        <view class="uni-more" wx:if="{{majorList.length === 0}}">未找到匹配专业，请换关键词或取消筛选</view>
+        <view class="uni-more" wx:elif="{{majorList.length >= 80}}">显示前80条，请搜索或筛选门类</view>
+      </scroll-view>
+    </view>
+
+    <view class="edu-hint" wx:if="{{form.education === 'high_school'}}">
+      <text class="edu-hint-icon">💡</text>
+      <text>在读高中/中专无需选择大学专业，我们会根据你的性格、目标等信息预测未来方向</text>
+    </view>
+
+    <!-- 大学选择（本科及以上） -->
+    <block wx:if="{{form.education === 'bachelor' || form.education === 'master' || form.education === 'phd'}}">
+      <view class="form-group">
+        <view class="form-label">就读大学 <text class="form-hint">研招网{{totalUniversityCount}}所</text></view>
+        <view class="uni-search-wrap">
+          <input class="uni-search" placeholder="搜索院校名称/代码，如清华、10001、华科" value="{{universitySearch}}" bindinput="onUniversitySearch"/>
+        </view>
+        <view class="form-sublabel">按省份筛选</view>
+        <scroll-view scroll-x class="province-scroll">
+          <view class="province-list">
+            <view wx:for="{{provinceOptions}}" wx:key="value"
+              class="province-chip {{form.universityProvince === item.value ? 'active' : ''}}"
+              data-value="{{item.value}}" bindtap="selectProvince"
+            >{{item.label}}</view>
+          </view>
+        </scroll-view>
+        <scroll-view scroll-y class="uni-list" wx:if="{{!selectedUniversity}}">
+          <view wx:for="{{universityList}}" wx:key="id"
+            class="uni-item" data-id="{{item.id}}" bindtap="selectUniversity"
+          >
+            <view class="uni-item-name">{{item.name}}</view>
+            <view class="uni-item-meta">
+              <text class="uni-tier">{{item.tier}}</text>
+              <text class="uni-type">{{item.type}}</text>
+              <text class="uni-tag" wx:for="{{item.tags}}" wx:for-item="tag" wx:key="*this">{{tag}}</text>
+            </view>
+          </view>
+          <view class="uni-more" wx:if="{{universityList.length >= 100}}">显示前100条结果，请缩小搜索范围</view>
+          <view class="uni-empty" wx:if="{{universityList.length === 0}}">未找到匹配院校，请换关键词或选「其他省份本科院校」</view>
+        </scroll-view>
+        <view class="uni-selected" wx:if="{{selectedUniversity}}">
+          <view class="uni-selected-header">
+            <view>
+              <view class="uni-selected-name">{{selectedUniversity.name}}</view>
+              <view class="uni-selected-meta">{{selectedUniversity.tier}} · {{selectedUniversity.type}} · {{selectedUniversity.province}}</view>
+            </view>
+            <text class="uni-change" bindtap="clearUniversity">更换</text>
+          </view>
+          <view class="uni-tags" wx:if="{{selectedUniversity.tags}}">
+            <text class="uni-tag highlight" wx:for="{{selectedUniversity.tags}}" wx:key="*this">{{item}}</text>
+          </view>
+          <view class="uni-featured" wx:if="{{selectedUniversity.featured.length > 0}}">
+            <view class="uni-featured-title">王牌专业</view>
+            <view class="uni-featured-item" wx:for="{{selectedUniversity.featured}}" wx:key="n">
+              <text>{{item.n}}</text>
+              <text class="featured-match {{form.major === item.k ? 'is-match' : ''}}" wx:if="{{form.major === item.k}}">← 你的专业</text>
+            </view>
+          </view>
+        </view>
+      </view>
+    </block>
+
+    <view class="form-group">
+      <view class="form-label">当前状态</view>
+      <view class="option-grid">
+        <view wx:for="{{statusOptions}}" wx:key="value"
+          class="option-item {{form.status === item.value ? 'active' : ''}}"
+          hover-class="option-item-hover" data-field="status" data-value="{{item.value}}" bindtap="selectOption"
+        >{{item.label}}</view>
+      </view>
+    </view>
+    <view class="form-group">
+      <view class="form-label">期望工作城市</view>
+      <view class="option-grid">
+        <view wx:for="{{cityOptions}}" wx:key="value"
+          class="option-item {{form.city === item.value ? 'active' : ''}}"
+          hover-class="option-item-hover" data-field="city" data-value="{{item.value}}" bindtap="selectOption"
+        >{{item.label}}</view>
+      </view>
+    </view>
+  </view>
+
+  <!-- Step 1: 性格特质 -->
+  <view class="step-content" wx:if="{{currentStep === 1}}">
+    <view class="form-group">
+      <view class="form-label">性格类型</view>
+      <view class="option-grid">
+        <view wx:for="{{personalityOptions}}" wx:key="value"
+          class="option-item {{form.personality === item.value ? 'active' : ''}}"
+          hover-class="option-item-hover" data-field="personality" data-value="{{item.value}}" bindtap="selectOption"
+        >{{item.label}}</view>
+      </view>
+    </view>
+    <view class="form-group">
+      <view class="form-label">冒险偏好</view>
+      <view class="slider-labels"><text>厌恶风险</text><text>乐于冒险</text></view>
+      <slider min="1" max="5" value="{{form.riskTolerance}}" show-value data-field="riskTolerance" bindchange="onSliderChange" activeColor="#1a56db"/>
+    </view>
+    <view class="form-group">
+      <view class="form-label">耐心程度</view>
+      <view class="slider-labels"><text>急于求成</text><text>能长期坚持</text></view>
+      <slider min="1" max="5" value="{{form.patience}}" show-value data-field="patience" bindchange="onSliderChange" activeColor="#1a56db"/>
+    </view>
+    <view class="form-group">
+      <view class="form-label">创造力</view>
+      <view class="slider-labels"><text>偏执行</text><text>脑洞大开</text></view>
+      <slider min="1" max="5" value="{{form.creativity}}" show-value data-field="creativity" bindchange="onSliderChange" activeColor="#1a56db"/>
+    </view>
+    <view class="form-group">
+      <view class="form-label">竞争意识</view>
+      <view class="slider-labels"><text>随缘佛系</text><text>好胜要强</text></view>
+      <slider min="1" max="5" value="{{form.competitiveness}}" show-value data-field="competitiveness" bindchange="onSliderChange" activeColor="#1a56db"/>
+    </view>
+    <view class="form-group">
+      <view class="form-label">独立程度</view>
+      <view class="slider-labels"><text>喜欢团队</text><text>喜欢单打独斗</text></view>
+      <slider min="1" max="5" value="{{form.independence}}" show-value data-field="independence" bindchange="onSliderChange" activeColor="#1a56db"/>
+    </view>
+  </view>
+
+  <!-- Step 2: 内因操作系统 -->
+  <view class="step-content" wx:if="{{currentStep === 2}}">
+    <view class="inner-intro">外因是风浪，内因是你的船和舵手。在同样环境下，内因决定你沉底还是乘风破浪。</view>
+
+    <view class="form-group">
+      <view class="form-label">🧠 认知深度</view>
+      <view class="form-sublabel">能否刺破表象，看透世界运行的真实规律</view>
+      <view class="slider-labels"><text>易被表象情绪影响</text><text>能看透本质</text></view>
+      <slider min="1" max="5" value="{{form.cognition}}" show-value data-field="cognition" bindchange="onSliderChange" activeColor="#7c3aed"/>
+    </view>
+    <view class="form-group">
+      <view class="form-label">信息过滤能力</view>
+      <view class="slider-labels"><text>易被焦虑/消费主义影响</text><text>过滤能力强</text></view>
+      <slider min="1" max="5" value="{{form.infoFilter}}" show-value data-field="infoFilter" bindchange="onSliderChange" activeColor="#7c3aed"/>
+    </view>
+
+    <view class="form-group">
+      <view class="form-label">🛡️ 反脆弱性</view>
+      <view class="form-sublabel">面对挫折失败，系统是崩溃还是升级</view>
+      <view class="slider-labels"><text>挫折即崩溃内耗</text><text>混乱中升级反弹</text></view>
+      <slider min="1" max="5" value="{{form.antifragility}}" show-value data-field="antifragility" bindchange="onSliderChange" activeColor="#7c3aed"/>
+    </view>
+    <view class="form-group">
+      <view class="form-label">情绪内核稳定性</view>
+      <view class="slider-labels"><text>玻璃心易内耗</text><text>稳定坚韧</text></view>
+      <slider min="1" max="5" value="{{form.emotionalCore}}" show-value data-field="emotionalCore" bindchange="onSliderChange" activeColor="#7c3aed"/>
+    </view>
+
+    <view class="form-group">
+      <view class="form-label">⚡ 技能可替代性</view>
+      <view class="form-sublabel">你的能力容易被AI/外包替代吗</view>
+      <view class="option-grid">
+        <view wx:for="{{skillStandardizationOptions}}" wx:key="value"
+          class="option-item {{form.skillStandardization === item.value ? 'active' : ''}}"
+          hover-class="option-item-hover" data-field="skillStandardization" data-value="{{item.value}}" bindtap="selectOption"
+        >{{item.label}}</view>
+      </view>
+    </view>
+    <view class="form-group">
+      <view class="form-label">技能深度/壁垒</view>
+      <view class="slider-labels"><text>标准化流水线</text><text>非标复杂难替代</text></view>
+      <slider min="1" max="5" value="{{form.skillDepth}}" show-value data-field="skillDepth" bindchange="onSliderChange" activeColor="#7c3aed"/>
+    </view>
+
+    <view class="form-group">
+      <view class="form-label">🔥 利益闭环能力</view>
+      <view class="form-sublabel">能否走通 需求→学习→产品→变现</view>
+      <view class="slider-labels"><text>只想不做</text><text>能走通闭环</text></view>
+      <slider min="1" max="5" value="{{form.closedLoop}}" show-value data-field="closedLoop" bindchange="onSliderChange" activeColor="#7c3aed"/>
+    </view>
+    <view class="form-group">
+      <view class="form-label">结果导向</view>
+      <view class="slider-labels"><text>眼高手低</text><text>必须拿到结果</text></view>
+      <slider min="1" max="5" value="{{form.resultOriented}}" show-value data-field="resultOriented" bindchange="onSliderChange" activeColor="#7c3aed"/>
+    </view>
+  </view>
+
+  <!-- Step 3: 能力与技能 -->
+  <view class="step-content" wx:if="{{currentStep === 3}}">
+    <view class="form-group">
+      <view class="form-label">学习/智力水平</view>
+      <view class="slider-labels"><text>学习较慢</text><text>学东西很快</text></view>
+      <slider min="1" max="5" value="{{form.learningAbility}}" show-value data-field="learningAbility" bindchange="onSliderChange" activeColor="#1a56db"/>
+    </view>
+    <view class="form-group">
+      <view class="form-label">情商/社交能力</view>
+      <view class="slider-labels"><text>不擅长社交</text><text>很会为人处事</text></view>
+      <slider min="1" max="5" value="{{form.emotionalIQ}}" show-value data-field="emotionalIQ" bindchange="onSliderChange" activeColor="#1a56db"/>
+    </view>
+    <view class="form-group">
+      <view class="form-label">体力/耐力</view>
+      <view class="slider-labels"><text>偏脑力型</text><text>体力充沛</text></view>
+      <slider min="1" max="5" value="{{form.physicalStamina}}" show-value data-field="physicalStamina" bindchange="onSliderChange" activeColor="#1a56db"/>
+    </view>
+    <view class="form-group">
+      <view class="form-label">技能特长 <text class="form-hint" wx:if="{{form.skills.length > 0}}">已选 {{form.skills.length}} 项</text></view>
+      <view class="option-grid">
+        <view wx:for="{{skillOptions}}" wx:key="value"
+          class="option-item multi {{item.selected ? 'active' : ''}}"
+          hover-class="option-item-hover" data-field="skills" data-value="{{item.value}}" bindtap="toggleMulti"
+        >{{item.label}}</view>
+      </view>
+    </view>
+  </view>
+
+  <!-- Step 4: 家境与资源 -->
+  <view class="step-content" wx:if="{{currentStep === 4}}">
+    <view class="form-group">
+      <view class="form-label">家庭经济条件</view>
+      <view class="option-grid">
+        <view wx:for="{{familyWealthOptions}}" wx:key="value"
+          class="option-item {{form.familyWealth === item.value ? 'active' : ''}}"
+          hover-class="option-item-hover" data-field="familyWealth" data-value="{{item.value}}" bindtap="selectOption"
+        >{{item.label}}</view>
+      </view>
+    </view>
+    <view class="form-group">
+      <view class="form-label">家庭支持程度</view>
+      <view class="slider-labels"><text>基本靠自己</text><text>全力支持</text></view>
+      <slider min="1" max="5" value="{{form.familySupport}}" show-value data-field="familySupport" bindchange="onSliderChange" activeColor="#1a56db"/>
+    </view>
+    <view class="form-group">
+      <view class="form-label">住房情况</view>
+      <view class="option-grid">
+        <view wx:for="{{housingOptions}}" wx:key="value"
+          class="option-item {{form.hasHousing === item.value ? 'active' : ''}}"
+          hover-class="option-item-hover" data-field="hasHousing" data-value="{{item.value}}" bindtap="selectOption"
+        >{{item.label}}</view>
+      </view>
+    </view>
+    <view class="form-group">
+      <view class="form-label">人脉/关系资源</view>
+      <view class="slider-labels"><text>人脉很少</text><text>资源较丰富</text></view>
+      <slider min="1" max="5" value="{{form.socialResource}}" show-value data-field="socialResource" bindchange="onSliderChange" activeColor="#1a56db"/>
+    </view>
+  </view>
+
+  <!-- Step 5: 社交与支持 -->
+  <view class="step-content" wx:if="{{currentStep === 5}}">
+    <view class="form-group">
+      <view class="form-label">朋友圈/社交圈</view>
+      <view class="option-grid">
+        <view wx:for="{{friendCircleOptions}}" wx:key="value"
+          class="option-item {{form.friendCircle === item.value ? 'active' : ''}}"
+          hover-class="option-item-hover" data-field="friendCircle" data-value="{{item.value}}" bindtap="selectOption"
+        >{{item.label}}</view>
+      </view>
+    </view>
+    <view class="form-group">
+      <view class="form-label">贵人/导师</view>
+      <view class="option-grid">
+        <view wx:for="{{mentorOptions}}" wx:key="value"
+          class="option-item {{form.hasMentor === item.value ? 'active' : ''}}"
+          hover-class="option-item-hover" data-field="hasMentor" data-value="{{item.value}}" bindtap="selectOption"
+        >{{item.label}}</view>
+      </view>
+    </view>
+    <view class="form-group">
+      <view class="form-label">家庭对你的期望</view>
+      <view class="option-grid">
+        <view wx:for="{{familyExpectationOptions}}" wx:key="value"
+          class="option-item {{form.familyExpectation === item.value ? 'active' : ''}}"
+          hover-class="option-item-hover" data-field="familyExpectation" data-value="{{item.value}}" bindtap="selectOption"
+        >{{item.label}}</view>
+      </view>
+    </view>
+  </view>
+
+  <!-- Step 6: 目标与志向 -->
+  <view class="step-content" wx:if="{{currentStep === 6}}">
+    <view class="form-group">
+      <view class="form-label">人生目标 <text class="form-hint" wx:if="{{form.lifeGoals.length > 0}}">已选 {{form.lifeGoals.length}} 项</text></view>
+      <view class="option-grid">
+        <view wx:for="{{lifeGoalOptions}}" wx:key="value"
+          class="option-item multi {{item.selected ? 'active' : ''}}"
+          hover-class="option-item-hover" data-field="lifeGoals" data-value="{{item.value}}" bindtap="toggleMulti"
+        >{{item.label}}</view>
+      </view>
+    </view>
+    <view class="form-group">
+      <view class="form-label">事业野心</view>
+      <view class="slider-labels"><text>小富即安</text><text>野心勃勃</text></view>
+      <slider min="1" max="5" value="{{form.ambition}}" show-value data-field="ambition" bindchange="onSliderChange" activeColor="#1a56db"/>
+    </view>
+    <view class="form-group">
+      <view class="form-label">稳定 vs 高薪</view>
+      <view class="slider-labels"><text>追求高薪</text><text>追求稳定</text></view>
+      <slider min="1" max="5" value="{{form.stabilityPreference}}" show-value data-field="stabilityPreference" bindchange="onSliderChange" activeColor="#1a56db"/>
+    </view>
+    <view class="form-group">
+      <view class="form-label">收入期望</view>
+      <view class="slider-labels"><text>无所谓</text><text>越高越好</text></view>
+      <slider min="1" max="5" value="{{form.incomePreference}}" show-value data-field="incomePreference" bindchange="onSliderChange" activeColor="#1a56db"/>
+    </view>
+    <view class="form-group">
+      <view class="form-label">经济压力</view>
+      <view class="slider-labels"><text>压力小</text><text>压力很大</text></view>
+      <slider min="1" max="5" value="{{form.financialPressure}}" show-value data-field="financialPressure" bindchange="onSliderChange" activeColor="#1a56db"/>
+    </view>
+    <view class="form-group">
+      <view class="form-label">加班接受度</view>
+      <view class="slider-labels"><text>拒绝加班</text><text>可以接受</text></view>
+      <slider min="1" max="5" value="{{form.willingToOvertime}}" show-value data-field="willingToOvertime" bindchange="onSliderChange" activeColor="#1a56db"/>
+    </view>
+    <view class="form-group">
+      <view class="form-label">地域流动性</view>
+      <view class="option-grid">
+        <view wx:for="{{relocateOptions}}" wx:key="value"
+          class="option-item {{form.willingToRelocate === item.value ? 'active' : ''}}"
+          hover-class="option-item-hover" data-field="willingToRelocate" data-value="{{item.value}}" bindtap="selectOption"
+        >{{item.label}}</view>
+      </view>
+    </view>
+    <view class="form-group">
+      <view class="form-label">考试/深造意向</view>
+      <view class="option-grid">
+        <view wx:for="{{examOptions}}" wx:key="value"
+          class="option-item multi {{item.selected ? 'active' : ''}}"
+          hover-class="option-item-hover" data-field="examIntention" data-value="{{item.value}}" bindtap="toggleMulti"
+        >{{item.label}}</view>
+      </view>
+    </view>
+  </view>
+
+  <view class="nav-buttons">
+    <button class="btn-secondary nav-btn" wx:if="{{currentStep > 0}}" bindtap="prevStep">上一步</button>
+    <button class="btn-primary nav-btn" wx:if="{{currentStep < totalSteps - 1}}" bindtap="nextStep">下一步</button>
+    <button class="btn-primary nav-btn predict-btn" wx:if="{{currentStep === totalSteps - 1}}" bindtap="submitSurvey">🔮 预测我的未来</button>
+  </view>
+</view>

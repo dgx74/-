@@ -1,0 +1,124 @@
+.index-page {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  padding-bottom: 48rpx;
+}
+
+.hero {
+  padding: 48rpx 16rpx 40rpx;
+}
+
+.hero-badge {
+  display: inline-block;
+  background: rgba(26, 86, 219, 0.1);
+  color: var(--primary);
+  font-size: 24rpx;
+  padding: 8rpx 20rpx;
+  border-radius: 24rpx;
+  margin-bottom: 24rpx;
+}
+
+.hero-title {
+  font-size: 56rpx;
+  font-weight: 800;
+  color: var(--text);
+  line-height: 1.3;
+  margin-bottom: 20rpx;
+}
+
+.hero-desc {
+  font-size: 28rpx;
+  color: var(--text-secondary);
+  line-height: 1.7;
+}
+
+.feature-list {
+  margin-bottom: 32rpx;
+}
+
+.feature-card {
+  display: flex;
+  align-items: center;
+  background: var(--card);
+  border-radius: var(--radius);
+  padding: 28rpx 32rpx;
+  margin-bottom: 16rpx;
+  box-shadow: var(--shadow);
+}
+
+.feature-icon {
+  font-size: 44rpx;
+  margin-right: 24rpx;
+  flex-shrink: 0;
+}
+
+.feature-name {
+  font-size: 30rpx;
+  font-weight: 600;
+  color: var(--text);
+  margin-bottom: 4rpx;
+}
+
+.feature-text {
+  font-size: 24rpx;
+  color: var(--text-secondary);
+}
+
+.stats-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--card);
+  border-radius: var(--radius);
+  padding: 32rpx;
+  margin-bottom: 48rpx;
+  box-shadow: var(--shadow);
+}
+
+.stat-item {
+  flex: 1;
+  text-align: center;
+}
+
+.stat-num {
+  font-size: 36rpx;
+  font-weight: 700;
+  color: var(--primary);
+  margin-bottom: 4rpx;
+}
+
+.stat-label {
+  font-size: 24rpx;
+  color: var(--text-secondary);
+}
+
+.stat-divider {
+  width: 1rpx;
+  height: 48rpx;
+  background: var(--border);
+}
+
+.bottom-area {
+  margin-top: auto;
+  padding-top: 16rpx;
+}
+
+.start-btn {
+  width: 100%;
+  margin-bottom: 20rpx;
+  background: linear-gradient(135deg, #7c3aed 0%, #1a56db 100%) !important;
+}
+
+.tip-text {
+  text-align: center;
+  font-size: 26rpx;
+  color: var(--primary);
+  margin-bottom: 16rpx;
+}
+
+.disclaimer {
+  text-align: center;
+  font-size: 22rpx;
+  color: var(--text-muted);
+}

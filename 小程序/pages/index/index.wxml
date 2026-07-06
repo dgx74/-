@@ -1,0 +1,52 @@
+<view class="container index-page">
+  <view class="hero">
+    <view class="hero-badge">🔮 颠覆传统 · 半预测未来</view>
+    <view class="hero-title">预测你未来<br/>大概率的路</view>
+    <view class="hero-desc">不只看学历专业，综合分析性格、智力、执行力、家境、人脉、目标——多维建模，推算你 1/3/5/10 年后的轨迹</view>
+  </view>
+
+  <view class="feature-list">
+    <view class="feature-card">
+      <view class="feature-icon">🧠</view>
+      <view class="feature-content">
+        <view class="feature-name">内因操作系统</view>
+        <view class="feature-text">认知、反脆弱、硬技能、执行力闭环——决定底线与加速度</view>
+      </view>
+    </view>
+    <view class="feature-card">
+      <view class="feature-icon">📡</view>
+      <view class="feature-content">
+        <view class="feature-name">轨迹预测</view>
+        <view class="feature-text">1/3/5/10 年概率时间线 + 收入预估</view>
+      </view>
+    </view>
+    <view class="feature-card">
+      <view class="feature-icon">🔀</view>
+      <view class="feature-content">
+        <view class="feature-name">三种未来</view>
+        <view class="feature-text">理想轨迹 / 大概率 / 风险预警 三重情景</view>
+      </view>
+    </view>
+    <view class="feature-card">
+      <view class="feature-icon">💼</view>
+      <view class="feature-content">
+        <view class="feature-name">850+ 院校库</view>
+        <view class="feature-text">985/211/双一流 · 特色专业标注</view>
+      </view>
+    </view>
+  </view>
+
+  <view class="stats-row">
+    <view class="stat-item"><view class="stat-num">850+</view><view class="stat-label">大学院校</view></view>
+    <view class="stat-divider"></view>
+    <view class="stat-item"><view class="stat-num">28+</view><view class="stat-label">分析维度</view></view>
+    <view class="stat-divider"></view>
+    <view class="stat-item"><view class="stat-num">10年</view><view class="stat-label">轨迹预测</view></view>
+  </view>
+
+  <view class="bottom-area">
+    <button class="btn-primary start-btn" bindtap="startSurvey">🔮 开始预测我的未来</button>
+    <view class="tip-text" wx:if="{{hasLastResult}}" bindtap="viewLastResult">查看上次预测结果 →</view>
+    <view class="disclaimer">基于算法模型的半预测性参考，非绝对结论</view>
+  </view>
+</view>

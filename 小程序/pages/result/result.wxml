@@ -1,0 +1,234 @@
+<view class="container result-page" wx:if="{{result}}">
+  <!-- 预测标题 -->
+  <view class="predict-header">
+    <view class="predict-badge">🔮 未来轨迹预测</view>
+    <view class="predict-confidence">模型置信度 {{result.trajectory.overallConfidence}}%</view>
+  </view>
+
+  <!-- 最佳匹配 -->
+  <view class="top-match card">
+    <view class="match-label">最可能从事的方向</view>
+    <view class="match-header">
+      <view class="match-icon">{{topCareer.icon}}</view>
+      <view class="match-info">
+        <view class="match-name">{{topCareer.name}}</view>
+        <view class="match-category">{{topCareer.category}}</view>
+      </view>
+      <view class="match-score-wrap">
+        <view class="match-score">{{topCareer.probability}}%</view>
+        <view class="match-score-unit">概率</view>
+      </view>
+    </view>
+    <view class="match-desc">{{topCareer.description}}</view>
+    <view class="match-meta">
+      <view class="meta-item"><text class="meta-label">薪资参考</text><text class="meta-value">{{topCareer.avgSalary}}</text></view>
+      <view class="meta-item"><text class="meta-label">竞争</text><text class="meta-value">{{topCareer.competition}}</text></view>
+      <view class="meta-item"><text class="meta-label">前景</text><text class="meta-value">{{topCareer.growth}}</text></view>
+    </view>
+    <view class="score-bar"><view class="score-bar-fill" style="width: {{topCareer.probability}}%"></view></view>
+  </view>
+
+  <!-- 院校优势分析 -->
+  <view class="card uni-card" wx:if="{{result.uniAnalysis}}">
+    <view class="section-title">院校优势分析</view>
+    <view class="uni-result-header">
+      <view>
+        <view class="uni-result-name">{{result.uniAnalysis.name}}</view>
+        <view class="uni-result-meta">{{result.uniAnalysis.tier}} · {{result.uniAnalysis.type}} · 综合评分 {{result.uniAnalysis.overallUniScore}}</view>
+      </view>
+      <view class="uni-package-badge" wx:if="{{result.uniAnalysis.hasPackage}}">包分配/定向</view>
+    </view>
+    <view class="uni-summary">{{result.uniAnalysis.summary}}</view>
+    <view class="uni-major-name" wx:if="{{result.uniAnalysis.majorName}}">你的专业：{{result.uniAnalysis.majorName}}</view>
+    <view class="uni-match-row">
+      <text class="uni-match-label">专业匹配度</text>
+      <text class="uni-match-score">{{result.uniAnalysis.majorMatchScore}}分</text>
+    </view>
+    <view class="dim-bar"><view class="dim-fill" style="width: {{result.uniAnalysis.majorMatchScore}}%; background: #1a56db"></view></view>
+    <view class="uni-match-desc">{{result.uniAnalysis.majorMatchLabel}}</view>
+    <view class="uni-advantages" wx:if="{{result.uniAnalysis.advantages.length > 0}}">
+      <view class="uni-adv-item" wx:for="{{result.uniAnalysis.advantages}}" wx:key="*this">✓ {{item}}</view>
+    </view>
+    <view class="uni-risks" wx:if="{{result.uniAnalysis.risks.length > 0}}">
+      <view class="uni-risk-item" wx:for="{{result.uniAnalysis.risks}}" wx:key="*this">⚠ {{item}}</view>
+    </view>
+  </view>
+
+  <!-- 内因操作系统 -->
+  <view class="card inner-os-card" wx:if="{{result.innerOS}}">
+    <view class="section-title">内因操作系统</view>
+    <view class="inner-verdict">{{result.innerOS.verdict}}</view>
+    <view class="inner-metrics">
+      <view class="inner-metric">
+        <view class="metric-value">{{result.innerOS.floor}}</view>
+        <view class="metric-label">底线高度</view>
+      </view>
+      <view class="inner-metric">
+        <view class="metric-value">{{result.innerOS.survivalRate}}</view>
+        <view class="metric-label">存活率</view>
+      </view>
+      <view class="inner-metric">
+        <view class="metric-value">{{result.innerOS.acceleration}}</view>
+        <view class="metric-label">加速度</view>
+      </view>
+    </view>
+    <view class="inner-dim" wx:for="{{result.innerOS.dimensions}}" wx:key="id">
+      <view class="inner-dim-header">
+        <text class="inner-dim-icon">{{item.icon}}</text>
+        <view class="inner-dim-info">
+          <view class="inner-dim-name">{{item.name}}</view>
+          <view class="inner-dim-sub">{{item.subtitle}}</view>
+        </view>
+        <view class="inner-dim-score" style="color: {{item.color}}">{{item.score}} · {{item.level}}</view>
+      </view>
+      <view class="dim-bar"><view class="dim-fill" style="width: {{item.score}}%; background: {{item.color}}"></view></view>
+      <view class="inner-essence">{{item.essence}}</view>
+      <view class="inner-prediction">{{item.prediction}}</view>
+    </view>
+    <view class="inner-highlight bottleneck">
+      <view class="highlight-label">⚠️ 最大短板</view>
+      <view class="highlight-text">{{result.innerOS.bottleneck.advice}}</view>
+    </view>
+    <view class="inner-highlight accelerator">
+      <view class="highlight-label">🚀 核心加速器</view>
+      <view class="highlight-text">{{result.innerOS.accelerator.advice}}</view>
+    </view>
+  </view>
+
+  <!-- 人格画像 -->
+  <view class="card">
+    <view class="section-title">外显人格画像</view>
+    <view class="personality-type">
+      <text class="type-tag">{{result.personality.primaryType.name}}</text>
+      <text class="type-desc">{{result.personality.primaryType.desc}}</text>
+    </view>
+    <view class="personality-summary">{{result.personality.summary}}</view>
+    <view class="dim-list">
+      <view class="dim-item" wx:for="{{result.personality.dimensions}}" wx:key="name">
+        <view class="dim-header">
+          <text class="dim-name">{{item.name}}</text>
+          <text class="dim-value">{{item.value}}</text>
+        </view>
+        <view class="dim-bar"><view class="dim-fill" style="width: {{item.value}}%; background: {{item.color}}"></view></view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 资源禀赋 -->
+  <view class="card">
+    <view class="section-title">资源禀赋分析</view>
+    <view class="resource-grid">
+      <view class="resource-item" wx:for="{{result.personality.resources}}" wx:key="name">
+        <view class="resource-value">{{item.value}}</view>
+        <view class="resource-name">{{item.name}}</view>
+        <view class="resource-label" wx:if="{{item.label}}">{{item.label}}</view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 关键影响因素 -->
+  <view class="card" wx:if="{{result.trajectory.keyFactor.length > 0}}">
+    <view class="section-title">影响你未来的关键因素</view>
+    <view class="factor-item" wx:for="{{result.trajectory.keyFactor}}" wx:key="name">
+      <view class="factor-tag {{item.impact === '正向' ? 'positive' : 'negative'}}">{{item.impact}}</view>
+      <view class="factor-content">
+        <view class="factor-name">{{item.name}}</view>
+        <view class="factor-desc">{{item.desc}}</view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 未来时间线 -->
+  <view class="card timeline-card">
+    <view class="section-title">未来轨迹时间线</view>
+    <view class="timeline-item" wx:for="{{result.trajectory.timeline}}" wx:key="year">
+      <view class="timeline-dot"></view>
+      <view class="timeline-content">
+        <view class="timeline-header">
+          <text class="timeline-year">{{item.year}}</text>
+          <text class="timeline-prob">概率 {{item.probability}}%</text>
+        </view>
+        <view class="timeline-salary">预估收入：{{item.salary}}</view>
+        <view class="timeline-text">{{item.narrative}}</view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 三种未来情景 -->
+  <view class="card">
+    <view class="section-title">三种可能的未来</view>
+    <view class="scenario-item {{item.type}}" wx:for="{{result.scenarios}}" wx:key="label">
+      <view class="scenario-header">
+        <text class="scenario-label">{{item.label}}</text>
+        <text class="scenario-prob">{{item.probability}}%</text>
+      </view>
+      <view class="scenario-title">{{item.title}}</view>
+      <view class="scenario-desc">{{item.desc}}</view>
+    </view>
+  </view>
+
+  <!-- 过渡提醒 -->
+  <view class="card warning-card" wx:if="{{result.transitionNote}}">
+    <view class="warning-title">⚠️ 风险预警</view>
+    <view class="warning-text">{{result.transitionNote}}</view>
+  </view>
+
+  <!-- 其他可能方向 -->
+  <view class="card">
+    <view class="section-title">其他可能方向（Top 7）</view>
+    <view class="career-list">
+      <view class="career-item" wx:for="{{otherCareers}}" wx:key="id">
+        <view class="career-left">
+          <text class="career-icon">{{item.icon}}</text>
+          <view>
+            <view class="career-name">{{item.name}}</view>
+            <view class="career-cat">{{item.category}}</view>
+          </view>
+        </view>
+        <view class="career-score-badge">{{item.probability}}%</view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 路径对比 -->
+  <view class="card" wx:if="{{result.pathComparison.length > 0}}">
+    <view class="section-title">路径概率对比</view>
+    <view class="path-item" wx:for="{{result.pathComparison}}" wx:key="name">
+      <view class="path-header">
+        <text class="path-name">{{item.name}}</text>
+        <text class="path-prob-tag">{{item.probability}}%</text>
+      </view>
+      <view class="path-bar"><view class="path-bar-fill" style="width: {{item.probability}}%"></view></view>
+      <view class="path-timeline">周期：{{item.timeline}}</view>
+      <view class="path-pros">✅ {{item.pros}}</view>
+      <view class="path-cons">❌ {{item.cons}}</view>
+    </view>
+  </view>
+
+  <!-- 匹配理由 -->
+  <view class="card">
+    <view class="section-title">为什么是这个方向</view>
+    <view class="reason-list">
+      <view class="reason-item" wx:for="{{topCareer.reasons}}" wx:key="*this">
+        <text class="reason-dot">✓</text><text>{{item}}</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 行动建议 -->
+  <view class="card">
+    <view class="section-title">改变未来的行动建议</view>
+    <view class="action-list">
+      <view class="action-item" wx:for="{{topCareer.actions}}" wx:key="*this">
+        <view class="action-num">{{index + 1}}</view>
+        <view class="action-text">{{item}}</view>
+      </view>
+    </view>
+  </view>
+
+  <view class="bottom-actions">
+    <button class="btn-secondary action-btn" bindtap="retakeSurvey">重新预测</button>
+    <button class="btn-primary action-btn" open-type="share">分享我的未来</button>
+  </view>
+  <view class="disclaimer">{{result.disclaimer}}</view>
+</view>
